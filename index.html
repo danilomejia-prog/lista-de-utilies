@@ -407,26 +407,132 @@ const UTILES_3EGB = [
   }
 ];
 
+// ---- Útiles escolares 1EGB (Amalia) ----
+const UTILES_1EGB = [
+  {
+    id: "material_personal_1egb",
+    title: "Material personal",
+    items: [
+      "1 cartuchera con compartimientos",
+      "1 pincel grueso #10",
+      "1 silicón mediano",
+      "2 gomas en barra mediana",
+      "2 rollos de cinta masking 2,5 cm de ancho",
+      "1 goma blanca mediana",
+      "3 lápices gruesos triangulares parvularios",
+      "3 borradores blancos",
+      "1 paquete de 12 pinturas gruesas triangulares",
+      "1 caja de 12 marcadores gruesos de colores",
+      "1 sacapuntas con depósito 2 servicios (grueso y delgado)",
+      "1 tijera punta redonda tipo roma",
+      "3 marcadores de pizarra cualquier color - recargable",
+      "1 masa Das blanca",
+      "4 barras de silicón"
+    ]
+  },
+  {
+    id: "utiles_1egb",
+    title: "Útiles",
+    items: [
+      "1 carpeta tipo acordeón A4, 12 espacios",
+      "1 carpeta tipo sobre azul (Deberes)",
+      "1 carpeta tipo sobre amarilla (IB)",
+      "20 cartulinas blancas A3",
+      "2 paquetes de cartulina Iris A3",
+      "1 paquete de cartulina Iris A4",
+      "4 papelógrafos",
+      "1 papelógrafo de líneas",
+      "50 hojas de papel periódico A4",
+      "1 resma de papel bond A4",
+      "5 micas plásticas A3",
+      "1 rompecabezas (entre 12 y 16 piezas)",
+      "1 cepillo de dientes viejo",
+      "1 cuaderno de dibujo A4 de 50 hojas"
+    ]
+  },
+  {
+    id: "matematicas_1egb",
+    title: "Matemáticas",
+    items: [
+      "1 cuaderno parvulario cosido de cuadros #7, 80 hojas, forrado de azul"
+    ]
+  },
+  {
+    id: "lenguaje_1egb",
+    title: "Lenguaje",
+    items: [
+      "1 cuento o libro infantil para lectura, tapa dura"
+    ]
+  },
+  {
+    id: "caligrafia_1egb",
+    title: "Caligrafía",
+    items: [
+      "1 cuaderno parvulario cosido de 4 líneas #2, 100 hojas, forrado de amarillo"
+    ]
+  },
+  {
+    id: "musica_1egb",
+    title: "Música",
+    items: [
+      "Baquetas de batería (con nombre)",
+      "1 carpeta con micas - 15 mínimo"
+    ]
+  },
+  {
+    id: "english_history_1egb",
+    title: "English · History",
+    items: [
+      "1 cuaderno parvulario cosido de 4 líneas #2, 100 hojas, forrado de celeste (mitad Inglés, mitad History)"
+    ]
+  },
+  {
+    id: "aseo_1egb",
+    title: "Aseo personal",
+    items: [
+      "3 paquetes de pañitos húmedos de 100 cada uno",
+      "2 rollos de papel higiénico pequeños",
+      "1 mudada completa (camiseta, pantalón, casaca, medias, ropa interior en funda con nombre)",
+      "1 gorra",
+      "1 termo con agua (va y viene en la mochila)",
+      "1 par de botas de agua",
+      "5 fotos tamaño carnet",
+      "1 gel antibacterial pequeño"
+    ]
+  },
+  {
+    id: "marca_especifica_1egb",
+    title: "Materiales con marca específica",
+    note: "los docentes piden esta marca puntual",
+    items: [
+      "2 dáctilo - pintura marca Guache 250 ml, cualquier color",
+      "3 frascos de plastilina de 112 gramos (Play Doh o norma masa moldeable, cualquier color)"
+    ]
+  }
+];
+
 // ---- Niños ----
 const CHILDREN = [
   {
     id: "pedro",
     name: "Pedro",
-    sections: [TRAMITES_SECTION, UNIFORME_SECTION, ...UTILES_3EGB],
-    note: "3EGB"
+    utilSections: UTILES_3EGB,
+    note: "3EGB",
+    topNote: "Anillar el libro de inglés para que pueda ser recibido."
   },
   {
     id: "martijuli",
     name: "MartiJuli",
-    sections: [TRAMITES_SECTION, UNIFORME_SECTION, ...UTILES_3EGB],
-    note: "3EGB"
+    utilSections: UTILES_3EGB,
+    note: "3EGB",
+    topNote: "Anillar el libro de inglés para que pueda ser recibido."
   },
   {
     id: "amalia",
     name: "Amalia",
-    sections: [TRAMITES_SECTION, UNIFORME_SECTION],
+    utilSections: UTILES_1EGB,
     note: "1EGB",
-    pendingList: true
+    topNote: "Anillar el libro de inglés, Ciencias (Inspira), Lenguaje y Matemáticas por proyecto o unidad."
   }
 ];
 
@@ -438,9 +544,13 @@ function activeChild(){
   return CHILDREN.find(c => c.id === activeChildId);
 }
 
+function childCategories(child){
+  return [TRAMITES_SECTION, UNIFORME_SECTION, ...child.utilSections];
+}
+
 function allItemIds(child){
   const ids = [];
-  child.sections.forEach(cat => cat.items.forEach((_, i) => ids.push(child.id + "__" + cat.id + "__" + i)));
+  childCategories(child).forEach(cat => cat.items.forEach((_, i) => ids.push(child.id + "__" + cat.id + "__" + i)));
   return ids;
 }
 
@@ -474,19 +584,12 @@ function render(){
 
   [TRAMITES_SECTION, UNIFORME_SECTION].forEach(cat => renderCategory(main, child, cat));
 
-  if (child.pendingList){
-    const pending = document.createElement("div");
-    pending.className = "pending-box";
-    pending.textContent = `Falta cargar la lista de útiles de ${child.note} para ${child.name}. Envía el PDF y se añade aquí.`;
-    main.appendChild(pending);
-  } else {
-    const utilesTitle = document.createElement("div");
-    utilesTitle.className = "section-title";
-    utilesTitle.textContent = `Útiles escolares · ${child.note}`;
-    main.appendChild(utilesTitle);
+  const utilesTitle = document.createElement("div");
+  utilesTitle.className = "section-title";
+  utilesTitle.textContent = `Útiles escolares · ${child.note}`;
+  main.appendChild(utilesTitle);
 
-    UTILES_3EGB.forEach(cat => renderCategory(main, child, cat));
-  }
+  child.utilSections.forEach(cat => renderCategory(main, child, cat));
 
   // Info box
   const info = document.createElement("div");
@@ -494,7 +597,7 @@ function render(){
   info.innerHTML = `
     <strong>Notas importantes</strong>
     <ul>
-      <li>Anillar el libro de inglés para que pueda ser recibido.</li>
+      <li>${child.topNote}</li>
       <li>Se pueden reutilizar materiales y cuadernos de años anteriores, si están completos y en buen estado.</li>
       <li>Todo debe estar membretado (nombre y apellido) en uniforme, kit de EMAT, libros, baquetas y materiales.</li>
       <li>Los cuadernos deben estar forrados del color pedido y con carátula.</li>

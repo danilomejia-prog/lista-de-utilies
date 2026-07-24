@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Lista de útiles · 3EGB</title>
+<title>Lista de útiles y trámites · La Cross</title>
 <style>
   :root{
     --paper:#faf7ee;
@@ -17,15 +17,15 @@
     --ok-bg:#e6f0ea;
     --card:#ffffff;
     --border:#e6e1d1;
+    --gold:#f2c14e;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   body{
     margin:0;
     background:var(--paper);
-    background-image:
-      linear-gradient(var(--paper-line) 1px, transparent 1px);
+    background-image: linear-gradient(var(--paper-line) 1px, transparent 1px);
     background-size: 100% 34px;
-    background-position: 0 128px;
+    background-position: 0 168px;
     font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     color:var(--ink);
     padding-bottom:60px;
@@ -36,23 +36,43 @@
     z-index:20;
     background:var(--navy);
     color:#fff;
-    padding:18px 18px 16px;
+    padding:16px 16px 14px;
     border-bottom:3px solid var(--red-margin);
   }
   header h1{
     margin:0 0 2px;
-    font-size:19px;
+    font-size:18px;
     font-weight:700;
     letter-spacing:0.2px;
   }
   header p{
     margin:0;
-    font-size:12.5px;
+    font-size:12px;
     color:#c8d4e3;
   }
-  .progress-wrap{
+  .tabs{
+    display:flex;
+    gap:8px;
     margin-top:12px;
   }
+  .tab-btn{
+    flex:1;
+    padding:9px 4px;
+    border-radius:8px;
+    border:1px solid rgba(255,255,255,0.25);
+    background:rgba(255,255,255,0.08);
+    color:#dfe7f0;
+    font-size:13px;
+    font-weight:600;
+    text-align:center;
+    cursor:pointer;
+  }
+  .tab-btn.active{
+    background:var(--gold);
+    border-color:var(--gold);
+    color:#4a3d15;
+  }
+  .progress-wrap{ margin-top:12px; }
   .progress-track{
     height:10px;
     border-radius:6px;
@@ -61,7 +81,7 @@
   }
   .progress-fill{
     height:100%;
-    background:#f2c14e;
+    background:var(--gold);
     width:0%;
     transition:width .25s ease;
     border-radius:6px;
@@ -78,6 +98,15 @@
     margin:0 auto;
     padding:16px 14px 8px;
   }
+  .section-title{
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:0.4px;
+    margin:18px 4px 8px;
+  }
+  .section-title:first-child{ margin-top:2px; }
   .category{
     background:var(--card);
     border:1px solid var(--border);
@@ -107,9 +136,7 @@
     white-space:nowrap;
     margin-left:8px;
   }
-  .cat-body{
-    padding:4px 6px;
-  }
+  .cat-body{ padding:4px 6px; }
   .item{
     display:flex;
     align-items:flex-start;
@@ -174,6 +201,17 @@
   }
   .info-box strong{display:block;margin-bottom:6px;color:#4a3d15;font-size:13.5px;}
   .info-box ul{margin:0;padding-left:18px;}
+  .pending-box{
+    background:#f2eee2;
+    border:1px dashed #b8b2a0;
+    border-radius:10px;
+    padding:16px;
+    margin:14px 0;
+    font-size:13.5px;
+    color:var(--ink-soft);
+    text-align:center;
+    line-height:1.6;
+  }
   .footer-actions{
     display:flex;
     gap:10px;
@@ -218,8 +256,9 @@
 <body>
 
 <header>
-  <h1>Lista de útiles · 3EGB</h1>
+  <h1 id="pageTitle">Lista de útiles y trámites</h1>
   <p>Squires · La Cross Kinder-School — toca cada casillero al comprar o alistar</p>
+  <div class="tabs" id="tabs"></div>
   <div class="progress-wrap">
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
     <div class="progress-label">
@@ -232,7 +271,39 @@
 <main id="main"></main>
 
 <script>
-const DATA = [
+// ---- Secciones comunes a los tres niños ----
+const TRAMITES_SECTION = {
+  id: "tramites",
+  title: "Trámites",
+  items: [
+    "Foto digital",
+    "Pago ajuste matrícula",
+    "Proceso de matrícula",
+    "Examen visual",
+    "Examen auditivo",
+    "Pago de seguro",
+    "Compra de textos y plataformas",
+    "Mochila"
+  ]
+};
+
+const UNIFORME_SECTION = {
+  id: "uniforme",
+  title: "Uniforme",
+  items: [
+    "Casaca azul",
+    "Camiseta polo",
+    "Pantalón jean",
+    "Falda jean",
+    "Casaca gris EEFF",
+    "Pantalón azul EEFF",
+    "Camiseta gris EEFF",
+    "Zapatos"
+  ]
+};
+
+// ---- Útiles escolares 3EGB (Pedro y MartiJuli) ----
+const UTILES_3EGB = [
   {
     id: "material_personal",
     title: "Material personal",
@@ -336,78 +407,88 @@ const DATA = [
   }
 ];
 
-const STORAGE_KEY = "utiles-3egb-checklist";
-let checkedState = {};
+// ---- Niños ----
+const CHILDREN = [
+  {
+    id: "pedro",
+    name: "Pedro",
+    sections: [TRAMITES_SECTION, UNIFORME_SECTION, ...UTILES_3EGB],
+    note: "3EGB"
+  },
+  {
+    id: "martijuli",
+    name: "MartiJuli",
+    sections: [TRAMITES_SECTION, UNIFORME_SECTION, ...UTILES_3EGB],
+    note: "3EGB"
+  },
+  {
+    id: "amalia",
+    name: "Amalia",
+    sections: [TRAMITES_SECTION, UNIFORME_SECTION],
+    note: "1EGB",
+    pendingList: true
+  }
+];
 
-function allItemIds(){
+const STORAGE_KEY = "checklist-familia-lacross";
+let checkedState = {};
+let activeChildId = CHILDREN[0].id;
+
+function activeChild(){
+  return CHILDREN.find(c => c.id === activeChildId);
+}
+
+function allItemIds(child){
   const ids = [];
-  DATA.forEach(cat => cat.items.forEach((_, i) => ids.push(cat.id + "__" + i)));
+  child.sections.forEach(cat => cat.items.forEach((_, i) => ids.push(child.id + "__" + cat.id + "__" + i)));
   return ids;
 }
 
+function renderTabs(){
+  const tabsEl = document.getElementById("tabs");
+  tabsEl.innerHTML = "";
+  CHILDREN.forEach(child => {
+    const btn = document.createElement("div");
+    btn.className = "tab-btn" + (child.id === activeChildId ? " active" : "");
+    btn.textContent = child.name;
+    btn.addEventListener("click", () => {
+      activeChildId = child.id;
+      render();
+    });
+    tabsEl.appendChild(btn);
+  });
+}
+
 function render(){
+  renderTabs();
+  const child = activeChild();
+  document.getElementById("pageTitle").textContent = `Lista de ${child.name} · ${child.note}`;
+
   const main = document.getElementById("main");
   main.innerHTML = "";
 
-  DATA.forEach(cat => {
-    const total = cat.items.length;
-    const done = cat.items.filter((_, i) => checkedState[cat.id + "__" + i]).length;
+  const tramitesTitle = document.createElement("div");
+  tramitesTitle.className = "section-title";
+  tramitesTitle.textContent = "Matrícula y uniforme";
+  main.appendChild(tramitesTitle);
 
-    const catEl = document.createElement("div");
-    catEl.className = "category";
-    catEl.id = "cat-" + cat.id;
+  [TRAMITES_SECTION, UNIFORME_SECTION].forEach(cat => renderCategory(main, child, cat));
 
-    const headerEl = document.createElement("div");
-    headerEl.className = "cat-header";
-    headerEl.innerHTML = `
-      <h2>${cat.title}${cat.note ? `<span class="brand-note"> · ${cat.note}</span>` : ""}</h2>
-      <div style="display:flex;align-items:center;">
-        <span class="cat-count">${done}/${total}${done === total ? '<span class="done-badge">listo</span>' : ""}</span>
-        <span class="chevron">&#9660;</span>
-      </div>
-    `;
-    headerEl.addEventListener("click", () => {
-      catEl.classList.toggle("collapsed");
-    });
+  if (child.pendingList){
+    const pending = document.createElement("div");
+    pending.className = "pending-box";
+    pending.textContent = `Falta cargar la lista de útiles de ${child.note} para ${child.name}. Envía el PDF y se añade aquí.`;
+    main.appendChild(pending);
+  } else {
+    const utilesTitle = document.createElement("div");
+    utilesTitle.className = "section-title";
+    utilesTitle.textContent = `Útiles escolares · ${child.note}`;
+    main.appendChild(utilesTitle);
 
-    const bodyEl = document.createElement("div");
-    bodyEl.className = "cat-body";
+    UTILES_3EGB.forEach(cat => renderCategory(main, child, cat));
+  }
 
-    cat.items.forEach((text, i) => {
-      const itemId = cat.id + "__" + i;
-      const isChecked = !!checkedState[itemId];
-
-      const itemEl = document.createElement("div");
-      itemEl.className = "item" + (isChecked ? " checked" : "");
-
-      const checkbox = document.createElement("input");
-      checkbox.type = "checkbox";
-      checkbox.id = "chk-" + itemId;
-      checkbox.checked = isChecked;
-
-      const label = document.createElement("label");
-      label.setAttribute("for", "chk-" + itemId);
-      label.textContent = text;
-
-      checkbox.addEventListener("change", () => {
-        checkedState[itemId] = checkbox.checked;
-        itemEl.classList.toggle("checked", checkbox.checked);
-        saveState();
-        updateHeaderCount(cat);
-        updateOverallProgress();
-      });
-
-      itemEl.appendChild(checkbox);
-      itemEl.appendChild(label);
-      bodyEl.appendChild(itemEl);
-    });
-
-    catEl.appendChild(headerEl);
-    catEl.appendChild(bodyEl);
-    main.appendChild(catEl);
-  });
-
-  // Info box (no checkboxes, just reference)
+  // Info box
   const info = document.createElement("div");
   info.className = "info-box";
   info.innerHTML = `
@@ -423,7 +504,7 @@ function render(){
 
   const actions = document.createElement("div");
   actions.className = "footer-actions";
-  actions.innerHTML = `<button class="reset-btn" id="resetBtn">Reiniciar lista</button>`;
+  actions.innerHTML = `<button class="reset-btn" id="resetBtn">Reiniciar lista de ${child.name}</button>`;
   main.appendChild(actions);
 
   const statusMsg = document.createElement("div");
@@ -432,28 +513,86 @@ function render(){
   main.appendChild(statusMsg);
 
   document.getElementById("resetBtn").addEventListener("click", async () => {
-    if (confirm("¿Desmarcar todos los ítems de la lista?")) {
-      checkedState = {};
+    if (confirm(`¿Desmarcar todos los ítems de ${child.name}?`)) {
+      allItemIds(child).forEach(id => { delete checkedState[id]; });
       await saveState();
       render();
-      updateOverallProgress();
     }
   });
 
   updateOverallProgress();
 }
 
-function updateHeaderCount(cat){
+function renderCategory(main, child, cat){
   const total = cat.items.length;
-  const done = cat.items.filter((_, i) => checkedState[cat.id + "__" + i]).length;
-  const countEl = document.querySelector(`#cat-${cat.id} .cat-count`);
+  const done = cat.items.filter((_, i) => checkedState[child.id + "__" + cat.id + "__" + i]).length;
+
+  const catEl = document.createElement("div");
+  catEl.className = "category";
+  catEl.id = "cat-" + child.id + "-" + cat.id;
+
+  const headerEl = document.createElement("div");
+  headerEl.className = "cat-header";
+  headerEl.innerHTML = `
+    <h2>${cat.title}${cat.note ? `<span class="brand-note"> · ${cat.note}</span>` : ""}</h2>
+    <div style="display:flex;align-items:center;">
+      <span class="cat-count">${done}/${total}${done === total ? '<span class="done-badge">listo</span>' : ""}</span>
+      <span class="chevron">&#9660;</span>
+    </div>
+  `;
+  headerEl.addEventListener("click", () => {
+    catEl.classList.toggle("collapsed");
+  });
+
+  const bodyEl = document.createElement("div");
+  bodyEl.className = "cat-body";
+
+  cat.items.forEach((text, i) => {
+    const itemId = child.id + "__" + cat.id + "__" + i;
+    const isChecked = !!checkedState[itemId];
+
+    const itemEl = document.createElement("div");
+    itemEl.className = "item" + (isChecked ? " checked" : "");
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.id = "chk-" + itemId;
+    checkbox.checked = isChecked;
+
+    const label = document.createElement("label");
+    label.setAttribute("for", "chk-" + itemId);
+    label.textContent = text;
+
+    checkbox.addEventListener("change", () => {
+      checkedState[itemId] = checkbox.checked;
+      itemEl.classList.toggle("checked", checkbox.checked);
+      saveState();
+      updateHeaderCount(child, cat);
+      updateOverallProgress();
+    });
+
+    itemEl.appendChild(checkbox);
+    itemEl.appendChild(label);
+    bodyEl.appendChild(itemEl);
+  });
+
+  catEl.appendChild(headerEl);
+  catEl.appendChild(bodyEl);
+  main.appendChild(catEl);
+}
+
+function updateHeaderCount(child, cat){
+  const total = cat.items.length;
+  const done = cat.items.filter((_, i) => checkedState[child.id + "__" + cat.id + "__" + i]).length;
+  const countEl = document.querySelector(`#cat-${child.id}-${cat.id} .cat-count`);
   if (countEl){
     countEl.innerHTML = `${done}/${total}${done === total ? '<span class="done-badge">listo</span>' : ""}`;
   }
 }
 
 function updateOverallProgress(){
-  const ids = allItemIds();
+  const child = activeChild();
+  const ids = allItemIds(child);
   const total = ids.length;
   const done = ids.filter(id => checkedState[id]).length;
   const pct = total ? Math.round((done/total)*100) : 0;

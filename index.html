@@ -464,9 +464,9 @@ function updateOverallProgress(){
 
 async function loadState(){
   try{
-    const result = await window.storage.get(STORAGE_KEY, false);
-    if (result && result.value){
-      checkedState = JSON.parse(result.value);
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw){
+      checkedState = JSON.parse(raw);
     }
   }catch(err){
     checkedState = {};
@@ -476,9 +476,9 @@ async function loadState(){
 async function saveState(){
   const statusMsg = document.getElementById("statusMsg");
   try{
-    const result = await window.storage.set(STORAGE_KEY, JSON.stringify(checkedState), false);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedState));
     if (statusMsg){
-      statusMsg.textContent = result ? "Guardado" : "No se pudo guardar";
+      statusMsg.textContent = "Guardado";
       setTimeout(() => { if(statusMsg) statusMsg.textContent = ""; }, 1200);
     }
   }catch(err){

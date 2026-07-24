@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Lista de útiles · 3EGB</title>
+<style>
+  :root{
+    --paper:#faf7ee;
+    --paper-line:#e3ddc9;
+    --ink:#2b2a26;
+    --ink-soft:#6b6a63;
+    --navy:#1f3a5f;
+    --navy-light:#e8eef5;
+    --red-margin:#c0524a;
+    --ok:#3f7d5c;
+    --ok-bg:#e6f0ea;
+    --card:#ffffff;
+    --border:#e6e1d1;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--paper-line) 1px, transparent 1px);
+    background-size: 100% 34px;
+    background-position: 0 128px;
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color:var(--ink);
+    padding-bottom:60px;
+  }
+  header{
+    position:sticky;
+    top:0;
+    z-index:20;
+    background:var(--navy);
+    color:#fff;
+    padding:18px 18px 16px;
+    border-bottom:3px solid var(--red-margin);
+  }
+  header h1{
+    margin:0 0 2px;
+    font-size:19px;
+    font-weight:700;
+    letter-spacing:0.2px;
+  }
+  header p{
+    margin:0;
+    font-size:12.5px;
+    color:#c8d4e3;
+  }
+  .progress-wrap{
+    margin-top:12px;
+  }
+  .progress-track{
+    height:10px;
+    border-radius:6px;
+    background:rgba(255,255,255,0.18);
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background:#f2c14e;
+    width:0%;
+    transition:width .25s ease;
+    border-radius:6px;
+  }
+  .progress-label{
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+    color:#dfe7f0;
+    margin-top:5px;
+  }
+  main{
+    max-width:520px;
+    margin:0 auto;
+    padding:16px 14px 8px;
+  }
+  .category{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:10px;
+    margin-bottom:14px;
+    overflow:hidden;
+  }
+  .cat-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px 14px;
+    background:var(--navy-light);
+    border-left:5px solid var(--navy);
+    cursor:pointer;
+  }
+  .cat-header h2{
+    font-size:14.5px;
+    margin:0;
+    color:var(--navy);
+    font-weight:700;
+  }
+  .cat-count{
+    font-size:12px;
+    color:var(--navy);
+    font-weight:600;
+    white-space:nowrap;
+    margin-left:8px;
+  }
+  .cat-body{
+    padding:4px 6px;
+  }
+  .item{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:10px 8px;
+    border-bottom:1px solid #f0ede2;
+  }
+  .item:last-child{border-bottom:none;}
+  .item input[type="checkbox"]{
+    appearance:none;
+    -webkit-appearance:none;
+    width:22px;
+    height:22px;
+    min-width:22px;
+    border:2px solid #b8b2a0;
+    border-radius:5px;
+    margin-top:1px;
+    position:relative;
+    cursor:pointer;
+    background:#fff;
+  }
+  .item input[type="checkbox"]:checked{
+    background:var(--ok);
+    border-color:var(--ok);
+  }
+  .item input[type="checkbox"]:checked::after{
+    content:"";
+    position:absolute;
+    left:6px;
+    top:2px;
+    width:6px;
+    height:11px;
+    border:solid white;
+    border-width:0 2px 2px 0;
+    transform:rotate(40deg);
+  }
+  .item label{
+    font-size:14.5px;
+    line-height:1.4;
+    cursor:pointer;
+    flex:1;
+  }
+  .item.checked label{
+    color:var(--ink-soft);
+    text-decoration:line-through;
+  }
+  .brand-note{
+    font-size:11.5px;
+    color:var(--red-margin);
+    font-weight:600;
+    margin-left:4px;
+  }
+  .info-box{
+    background:#fff8e6;
+    border:1px solid #f0dfa8;
+    border-radius:10px;
+    padding:14px;
+    margin:14px 0;
+    font-size:13px;
+    line-height:1.6;
+    color:#5c4d1e;
+  }
+  .info-box strong{display:block;margin-bottom:6px;color:#4a3d15;font-size:13.5px;}
+  .info-box ul{margin:0;padding-left:18px;}
+  .footer-actions{
+    display:flex;
+    gap:10px;
+    margin:18px 0 6px;
+  }
+  button.reset-btn{
+    flex:1;
+    padding:12px;
+    border-radius:8px;
+    border:1px solid #d8b3ae;
+    background:#fbeceb;
+    color:var(--red-margin);
+    font-size:13.5px;
+    font-weight:600;
+  }
+  .status-msg{
+    text-align:center;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:6px;
+    min-height:16px;
+  }
+  .done-badge{
+    display:inline-block;
+    font-size:11px;
+    padding:2px 8px;
+    border-radius:20px;
+    background:var(--ok-bg);
+    color:var(--ok);
+    font-weight:600;
+    margin-left:6px;
+  }
+  .chevron{
+    transition:transform .2s ease;
+    color:var(--navy);
+    font-size:12px;
+  }
+  .category.collapsed .cat-body{display:none;}
+  .category.collapsed .chevron{transform:rotate(-90deg);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Lista de útiles · 3EGB</h1>
+  <p>Squires · La Cross Kinder-School — toca cada casillero al comprar o alistar</p>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label">
+      <span id="progressText">0 de 0 listos</span>
+      <span id="progressPct">0%</span>
+    </div>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<script>
+const DATA = [
+  {
+    id: "material_personal",
+    title: "Material personal",
+    items: [
+      "5 fotos tamaño carnet",
+      "1 cartuchera con compartimientos",
+      "2 pega en barra mediana",
+      "2 esferos borrables (azul y rojo)",
+      "1 esfero bic punta fina (rojo y azul)",
+      "1 sacapuntas con depósito 2 servicios (grueso y delgado)",
+      "4 borradores blancos",
+      "3 marcadores de pizarra - recargables (azul, rojo y negro)",
+      "12 marcadores de colores, punta delgada",
+      "1 caja de pinturas 12 colores",
+      "1 tijera punta roma",
+      "1 silicón líquido mediano",
+      "5 barras de silicón delgada, larga",
+      "1 pincel #12",
+      "2 cintas masking 2,5 cm de ancho",
+      "1 juego de ajedrez individual (usar el del año anterior)"
+    ]
+  },
+  {
+    id: "utiles",
+    title: "Útiles",
+    items: [
+      "5 micas plásticas A3",
+      "1 carpeta tipo acordeón 12 espacios",
+      "1 carpeta tipo sobre A4 color azul (Deberes)",
+      "1 carpeta tipo sobre A4 color amarilla (IB)",
+      "2 papelógrafos de papel periódico",
+      "3 papelógrafos cuadriculados",
+      "2 pliegos de papel kraft",
+      "50 cartulinas blancas A4",
+      "20 cartulinas Iris A4",
+      "1 resma de papel bond A4",
+      "1 paquete de 25 hojas de 4 líneas A4",
+      "1 cuaderno de dibujo A4 de 30 hojas"
+    ]
+  },
+  {
+    id: "mate_sociales",
+    title: "Matemáticas · Sociales",
+    items: [
+      "1 cuaderno parvulario cosido de cuadros #7, 100 hojas, forrado de azul (mitad Matemáticas, mitad Sociales)",
+      "1 regla de 30 cm flexible o rígida"
+    ]
+  },
+  {
+    id: "lenguaje",
+    title: "Lenguaje · Caligrafía",
+    items: [
+      "1 cuaderno parvulario cosido de 4 líneas #2, 100 hojas (líneas rojas y azules), forrado de amarillo (mitad Lenguaje, mitad Caligrafía)"
+    ]
+  },
+  {
+    id: "musica",
+    title: "Música",
+    items: [
+      "Baquetas de batería (con nombre)",
+      "1 carpeta con micas - 15 mínimo",
+      "1 flauta Yamaha YRS-23"
+    ]
+  },
+  {
+    id: "english_history",
+    title: "English · History",
+    items: [
+      "1 cuaderno parvulario cosido de 4 líneas #2, 100 hojas, forrado de celeste (mitad Inglés, mitad History)",
+      "1 mapamundi formato A3 emplasticado"
+    ]
+  },
+  {
+    id: "science",
+    title: "Science",
+    items: [
+      "1 cuaderno de dibujo 60 hojas con margen, forrado de verde"
+    ]
+  },
+  {
+    id: "aseo",
+    title: "Aseo personal",
+    items: [
+      "2 paquetes de paños húmedos (100 unidades)",
+      "1 gel antibacterial mediano",
+      "1 termo con agua",
+      "2 rollos de papel higiénico pequeños",
+      "Gorra, botas de caucho",
+      "1 mudada completa con nombre (camiseta, pantalón, casaca, medias, ropa interior en funda con nombre)"
+    ]
+  },
+  {
+    id: "marca_especifica",
+    title: "Materiales con marca específica",
+    note: "los docentes piden esta marca puntual",
+    items: [
+      "4 lápices (Stabilo HB)",
+      "3 frascos de plastilina PlayDoh o Norma masa",
+      "2 pintura dactilar marca Guache 250 ml, cualquier color"
+    ]
+  }
+];
+
+const STORAGE_KEY = "utiles-3egb-checklist";
+let checkedState = {};
+
+function allItemIds(){
+  const ids = [];
+  DATA.forEach(cat => cat.items.forEach((_, i) => ids.push(cat.id + "__" + i)));
+  return ids;
+}
+
+function render(){
+  const main = document.getElementById("main");
+  main.innerHTML = "";
+
+  DATA.forEach(cat => {
+    const total = cat.items.length;
+    const done = cat.items.filter((_, i) => checkedState[cat.id + "__" + i]).length;
+
+    const catEl = document.createElement("div");
+    catEl.className = "category";
+    catEl.id = "cat-" + cat.id;
+
+    const headerEl = document.createElement("div");
+    headerEl.className = "cat-header";
+    headerEl.innerHTML = `
+      <h2>${cat.title}${cat.note ? `<span class="brand-note"> · ${cat.note}</span>` : ""}</h2>
+      <div style="display:flex;align-items:center;">
+        <span class="cat-count">${done}/${total}${done === total ? '<span class="done-badge">listo</span>' : ""}</span>
+        <span class="chevron">&#9660;</span>
+      </div>
+    `;
+    headerEl.addEventListener("click", () => {
+      catEl.classList.toggle("collapsed");
+    });
+
+    const bodyEl = document.createElement("div");
+    bodyEl.className = "cat-body";
+
+    cat.items.forEach((text, i) => {
+      const itemId = cat.id + "__" + i;
+      const isChecked = !!checkedState[itemId];
+
+      const itemEl = document.createElement("div");
+      itemEl.className = "item" + (isChecked ? " checked" : "");
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.id = "chk-" + itemId;
+      checkbox.checked = isChecked;
+
+      const label = document.createElement("label");
+      label.setAttribute("for", "chk-" + itemId);
+      label.textContent = text;
+
+      checkbox.addEventListener("change", () => {
+        checkedState[itemId] = checkbox.checked;
+        itemEl.classList.toggle("checked", checkbox.checked);
+        saveState();
+        updateHeaderCount(cat);
+        updateOverallProgress();
+      });
+
+      itemEl.appendChild(checkbox);
+      itemEl.appendChild(label);
+      bodyEl.appendChild(itemEl);
+    });
+
+    catEl.appendChild(headerEl);
+    catEl.appendChild(bodyEl);
+    main.appendChild(catEl);
+  });
+
+  // Info box (no checkboxes, just reference)
+  const info = document.createElement("div");
+  info.className = "info-box";
+  info.innerHTML = `
+    <strong>Notas importantes</strong>
+    <ul>
+      <li>Anillar el libro de inglés para que pueda ser recibido.</li>
+      <li>Se pueden reutilizar materiales y cuadernos de años anteriores, si están completos y en buen estado.</li>
+      <li>Todo debe estar membretado (nombre y apellido) en uniforme, kit de EMAT, libros, baquetas y materiales.</li>
+      <li>Los cuadernos deben estar forrados del color pedido y con carátula.</li>
+    </ul>
+  `;
+  main.appendChild(info);
+
+  const actions = document.createElement("div");
+  actions.className = "footer-actions";
+  actions.innerHTML = `<button class="reset-btn" id="resetBtn">Reiniciar lista</button>`;
+  main.appendChild(actions);
+
+  const statusMsg = document.createElement("div");
+  statusMsg.className = "status-msg";
+  statusMsg.id = "statusMsg";
+  main.appendChild(statusMsg);
+
+  document.getElementById("resetBtn").addEventListener("click", async () => {
+    if (confirm("¿Desmarcar todos los ítems de la lista?")) {
+      checkedState = {};
+      await saveState();
+      render();
+      updateOverallProgress();
+    }
+  });
+
+  updateOverallProgress();
+}
+
+function updateHeaderCount(cat){
+  const total = cat.items.length;
+  const done = cat.items.filter((_, i) => checkedState[cat.id + "__" + i]).length;
+  const countEl = document.querySelector(`#cat-${cat.id} .cat-count`);
+  if (countEl){
+    countEl.innerHTML = `${done}/${total}${done === total ? '<span class="done-badge">listo</span>' : ""}`;
+  }
+}
+
+function updateOverallProgress(){
+  const ids = allItemIds();
+  const total = ids.length;
+  const done = ids.filter(id => checkedState[id]).length;
+  const pct = total ? Math.round((done/total)*100) : 0;
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressText").textContent = `${done} de ${total} listos`;
+  document.getElementById("progressPct").textContent = pct + "%";
+}
+
+async function loadState(){
+  try{
+    const result = await window.storage.get(STORAGE_KEY, false);
+    if (result && result.value){
+      checkedState = JSON.parse(result.value);
+    }
+  }catch(err){
+    checkedState = {};
+  }
+}
+
+async function saveState(){
+  const statusMsg = document.getElementById("statusMsg");
+  try{
+    const result = await window.storage.set(STORAGE_KEY, JSON.stringify(checkedState), false);
+    if (statusMsg){
+      statusMsg.textContent = result ? "Guardado" : "No se pudo guardar";
+      setTimeout(() => { if(statusMsg) statusMsg.textContent = ""; }, 1200);
+    }
+  }catch(err){
+    if (statusMsg) statusMsg.textContent = "Error al guardar";
+  }
+}
+
+(async function init(){
+  await loadState();
+  render();
+})();
+</script>
+
+</body>
+</html>
